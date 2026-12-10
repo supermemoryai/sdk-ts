@@ -3,7 +3,7 @@
 import type * as Supermemory from "../../../index.js";
 
 export interface ListNamespacesResponse {
-    /** Namespaces on this page, newest first */
+    /** Namespaces on this page, most recently active first */
     namespaces: Supermemory.ListNamespacesResponseNamespacesItem[];
     /** Pagination metadata */
     pagination: Supermemory.ListNamespacesResponsePagination;

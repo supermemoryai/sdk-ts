@@ -180,4 +180,178 @@ export class OrganizationClient {
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "PATCH", "/organization");
     }
+
+    /**
+     * See which connectors sign users in through your own OAuth app instead of Supermemory's. Client secrets are never returned; hasClientSecret shows whether one is stored.
+     *
+     * @param {OrganizationClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Supermemory.UnauthorizedError}
+     * @throws {@link Supermemory.ForbiddenError}
+     * @throws {@link Supermemory.InternalServerError}
+     * @throws {@link errors.SupermemoryError}
+     * @throws {@link errors.SupermemoryTimeoutError}
+     *
+     * @example
+     *     await client.organization.getOrganizationConnectorCredentials()
+     */
+    public getOrganizationConnectorCredentials(
+        requestOptions?: OrganizationClient.RequestOptions,
+    ): core.HttpResponsePromise<Supermemory.GetOrganizationConnectorCredentialsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getOrganizationConnectorCredentials(requestOptions));
+    }
+
+    private async __getOrganizationConnectorCredentials(
+        requestOptions?: OrganizationClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Supermemory.GetOrganizationConnectorCredentialsResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SupermemoryEnvironment.Default,
+                "organization/connector-credentials",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Supermemory.GetOrganizationConnectorCredentialsResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Supermemory.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Supermemory.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Supermemory.InternalServerError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.SupermemoryError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/organization/connector-credentials",
+        );
+    }
+
+    /**
+     * Connect Google Drive, Notion, OneDrive or GitHub through your own OAuth app, so users see your app on the consent screen. Send clientId, clientSecret and enabled: true for a provider; omitted providers and fields stay unchanged. Register https://api.supermemory.ai/v3/connections/auth/callback/{provider} as the app's redirect URI. Requires an admin or owner.
+     *
+     * @param {Supermemory.PatchOrganizationConnectorCredentialsRequest} request
+     * @param {OrganizationClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Supermemory.BadRequestError}
+     * @throws {@link Supermemory.UnauthorizedError}
+     * @throws {@link Supermemory.ForbiddenError}
+     * @throws {@link Supermemory.InternalServerError}
+     * @throws {@link errors.SupermemoryError}
+     * @throws {@link errors.SupermemoryTimeoutError}
+     *
+     * @example
+     *     await client.organization.patchOrganizationConnectorCredentials({
+     *         notion: {
+     *             clientId: "1a2b3c4d-0000-0000-0000-000000000000",
+     *             clientSecret: "secret_abc123",
+     *             enabled: true
+     *         }
+     *     })
+     */
+    public patchOrganizationConnectorCredentials(
+        request: Supermemory.PatchOrganizationConnectorCredentialsRequest = {},
+        requestOptions?: OrganizationClient.RequestOptions,
+    ): core.HttpResponsePromise<Supermemory.PatchOrganizationConnectorCredentialsResponse> {
+        return core.HttpResponsePromise.fromPromise(
+            this.__patchOrganizationConnectorCredentials(request, requestOptions),
+        );
+    }
+
+    private async __patchOrganizationConnectorCredentials(
+        request: Supermemory.PatchOrganizationConnectorCredentialsRequest = {},
+        requestOptions?: OrganizationClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Supermemory.PatchOrganizationConnectorCredentialsResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SupermemoryEnvironment.Default,
+                "organization/connector-credentials",
+            ),
+            method: "PATCH",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Supermemory.PatchOrganizationConnectorCredentialsResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Supermemory.BadRequestError(
+                        _response.error.body as Supermemory.BadRequestErrorBody,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Supermemory.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Supermemory.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Supermemory.InternalServerError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.SupermemoryError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PATCH",
+            "/organization/connector-credentials",
+        );
+    }
 }
