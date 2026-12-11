@@ -1,3 +1,5 @@
+import { SupermemoryError } from "../../errors/SupermemoryError.js";
+
 export function encodePathParam(param: unknown): string {
     if (param === null) {
         return "null";
@@ -14,5 +16,11 @@ export function encodePathParam(param: unknown): string {
             param = String(param);
             break;
     }
-    return encodeURIComponent(param as string | number | boolean);
+    const encoded = encodeURIComponent(param as string | number | boolean);
+    if (encoded === "" || encoded === "." || encoded === "..") {
+        throw new SupermemoryError({
+            message: `Invalid path parameter ${JSON.stringify(param)}: it must not be empty, "." or "..".`,
+        });
+    }
+    return encoded;
 }
