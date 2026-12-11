@@ -115,4 +115,25 @@ for (const [file, name, count] of [
     await Bun.write(file, text.split(literal).join(nodeImport(name)));
 }
 
+// encodeURIComponent leaves "." and ".." alone and URL.pathname then resolves them, so the request left its own path segment. An empty value collapses a segment the same way.
+const encodeFile = "src/generated/core/url/encodePathParam.ts";
+const encodeSrc = await Bun.file(encodeFile).text();
+const encodeReturn = "    return encodeURIComponent(param as string | number | boolean);\n";
+if (!encodeSrc.startsWith("export function encodePathParam(") || encodeSrc.split(encodeReturn).length !== 2) throw new Error(`${encodeFile}: encodePathParam pattern not found; review the Fern upgrade`);
+await Bun.write(
+    encodeFile,
+    `import { SupermemoryError } from "../../errors/SupermemoryError.js";\n\n` +
+        encodeSrc.replace(
+            encodeReturn,
+            `    const encoded = encodeURIComponent(param as string | number | boolean);
+    if (encoded === "" || encoded === "." || encoded === "..") {
+        throw new SupermemoryError({
+            message: \`Invalid path parameter \${JSON.stringify(param)}: it must not be empty, "." or "..".\`,
+        });
+    }
+    return encoded;
+`,
+        ),
+);
+
 console.log("==> Done. Review with: git diff --stat");
