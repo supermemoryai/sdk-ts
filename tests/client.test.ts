@@ -78,6 +78,40 @@ test("404 throws NotFoundError, a SupermemoryError", async () => {
   expect((err as SupermemoryError).body).toEqual({ error: "not found" });
 });
 
+test("'.', '..' and empty path parameters are rejected before a request is sent", async () => {
+  const { sent, client } = stub();
+  for (const bad of ["..", ".", ""]) {
+    const calls = [
+      () => client.profile(bad),
+      () => client.profileMarkdown(bad),
+      () => client.documents.get("user_alex", bad),
+      () => client.connectors.delete("user_alex", bad),
+      () => client.connectors.list(bad),
+      () => client.namespaces.delete(bad),
+    ];
+    for (const call of calls) {
+      const err = await call().catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(SupermemoryError);
+      expect((err as SupermemoryError).message).toContain("Invalid path parameter");
+    }
+  }
+  expect(sent).toEqual([]);
+});
+
+test("dots inside a longer path parameter, and percent-encoded dots, stay in their own segment", async () => {
+  const { sent, client } = stub();
+  await client.documents.get("user_alex", "notes.v2");
+  await client.documents.get("user_alex", "...");
+  await client.documents.get("user_alex", "../x");
+  await client.documents.get("user_alex", "%2e%2e");
+  expect(sent.map((s) => s.url.pathname)).toEqual([
+    "/ns/user_alex/document/notes.v2",
+    "/ns/user_alex/document/...",
+    "/ns/user_alex/document/..%2Fx",
+    "/ns/user_alex/document/%252e%252e",
+  ]);
+});
+
 test("a timed-out request throws SupermemoryTimeoutError", async () => {
   const never = (_input: RequestInfo | URL, init?: RequestInit) =>
     new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal!.reason)));
