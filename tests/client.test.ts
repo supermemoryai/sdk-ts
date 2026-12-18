@@ -52,6 +52,37 @@ for (const [name, call, method, pathAndQuery, body] of routes) {
   });
 }
 
+const dotSegments: Array<[string, (c: Supermemory) => Promise<unknown>]> = [
+  ["connectors.delete id ..", (c) => c.connectors.delete("user_alex", "..")],
+  ["documents.get id ..", (c) => c.documents.get("user_alex", "..")],
+  ["documents.update id .", (c) => c.documents.update("user_alex", ".", {})],
+  ["memories.get id ..", (c) => c.memories.get("user_alex", "..")],
+  ["namespaces.get namespace .", (c) => c.namespaces.get(".")],
+  ["namespaces.delete namespace ..", (c) => c.namespaces.delete("..")],
+  ["add namespace ..", (c) => c.add("..", { content: "hi" })],
+  ["profileMarkdown namespace ..", (c) => c.profileMarkdown("..")],
+];
+
+for (const [name, call] of dotSegments) {
+  test(`${name} is rejected before any request`, async () => {
+    const { sent, client } = stub();
+    const error = await call(client).then(() => undefined, (e: unknown) => e);
+    expect(String(error)).toContain("Invalid path parameter");
+    expect(sent).toHaveLength(0);
+  });
+}
+
+test("ids that only contain dots or percent-encoded dots stay inside their route", async () => {
+  const { sent, client } = stub();
+  for (const id of ["a.b", "...", ".hidden", "%2e%2e"]) await client.documents.get("user_alex", id).catch(() => undefined);
+  expect(sent.map((s) => s.url.pathname)).toEqual([
+    "/ns/user_alex/document/a.b",
+    "/ns/user_alex/document/...",
+    "/ns/user_alex/document/.hidden",
+    "/ns/user_alex/document/%252e%252e",
+  ]);
+});
+
 const savedKey = process.env.SUPERMEMORY_API_KEY;
 afterEach(() => {
   if (savedKey === undefined) delete process.env.SUPERMEMORY_API_KEY;

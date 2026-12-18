@@ -14,5 +14,9 @@ export function encodePathParam(param: unknown): string {
             param = String(param);
             break;
     }
-    return encodeURIComponent(param as string | number | boolean);
+    const encoded = encodeURIComponent(param as string | number | boolean);
+    if (encoded === "." || encoded === "..") {
+        throw new Error(`Invalid path parameter "${encoded}": "." and ".." are not valid namespaces or ids`);
+    }
+    return encoded;
 }

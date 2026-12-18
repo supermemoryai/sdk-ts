@@ -115,4 +115,22 @@ for (const [file, name, count] of [
     await Bun.write(file, text.split(literal).join(nodeImport(name)));
 }
 
+// URL parsing resolves "." and ".." path segments, so an id of ".." sent the request to the parent route (connectors.delete(ns, "..") became DELETE /ns/{ns}).
+const encodeFile = "src/generated/core/url/encodePathParam.ts";
+const encodeSrc = await Bun.file(encodeFile).text();
+const encodeReturn = "    return encodeURIComponent(param as string | number | boolean);\n";
+if (encodeSrc.split(encodeReturn).length !== 2) throw new Error(`${encodeFile}: encodeURIComponent return not found once; review the Fern upgrade`);
+await Bun.write(
+  encodeFile,
+  encodeSrc.replace(
+    encodeReturn,
+    `    const encoded = encodeURIComponent(param as string | number | boolean);
+    if (encoded === "." || encoded === "..") {
+        throw new Error(\`Invalid path parameter "\${encoded}": "." and ".." are not valid namespaces or ids\`);
+    }
+    return encoded;
+`,
+  ),
+);
+
 console.log("==> Done. Review with: git diff --stat");
