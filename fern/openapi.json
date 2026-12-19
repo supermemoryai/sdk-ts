@@ -1108,7 +1108,7 @@
                       ]
                     },
                     "content": {
-                      "description": "Canonical extracted text used for processing and recall",
+                      "description": "Extracted text or a temporary download URL for a native image",
                       "example": "Our API rate limits are 100 req/min on free and 1000 on pro.",
                       "type": [
                         "string",
@@ -2840,6 +2840,16 @@
               }
             },
             "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Search is temporarily unavailable; retry after the Retry-After seconds"
           }
         },
         "summary": "Search memories",

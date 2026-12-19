@@ -14,7 +14,7 @@ export interface GetDocumentsResponse {
     type: string;
     /** Generated summary of the document, when available */
     summary: string | null;
-    /** Canonical extracted text used for processing and recall */
+    /** Extracted text or a temporary download URL for a native image */
     content: string | null;
     /** Caller metadata with internal fields removed */
     metadata: Record<string, unknown>;
