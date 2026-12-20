@@ -181,6 +181,7 @@ export class SupermemoryClient {
      * @throws {@link Supermemory.PaymentRequiredError}
      * @throws {@link Supermemory.ForbiddenError}
      * @throws {@link Supermemory.InternalServerError}
+     * @throws {@link Supermemory.ServiceUnavailableError}
      * @throws {@link errors.SupermemoryError}
      * @throws {@link errors.SupermemoryTimeoutError}
      *
@@ -249,6 +250,11 @@ export class SupermemoryClient {
                     throw new Supermemory.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
                 case 500:
                     throw new Supermemory.InternalServerError(_response.error.body as unknown, _response.rawResponse);
+                case 503:
+                    throw new Supermemory.ServiceUnavailableError(
+                        _response.error.body as Supermemory.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 default:
                     throw new errors.SupermemoryError({
                         statusCode: _response.error.statusCode,
