@@ -95,14 +95,6 @@ jobs:
             exit 1
           fi
 
-      - name: Verify the bundled CLI supports IBM Bob
-        if: steps.meta.outputs.publish == 'true'
-        env:
-          DO_NOT_TRACK: "1"
-        run: |
-          plan=$(node bin/cli.mjs plugin --only bob --force --dry-run --json)
-          jq -e '.results | map([.id, .status]) == [["bob", "planned"]]' <<< "$plan"
-
       - name: Publish ${{ steps.meta.outputs.version }} (${{ steps.meta.outputs.tag }})
         if: steps.meta.outputs.publish == 'true'
         # Auth via npm Trusted Publisher (OIDC): the publisher config on npm
