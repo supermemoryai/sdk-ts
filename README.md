@@ -92,7 +92,7 @@ await client.documents.uploadFile("user_alex", { file: new File(["# Notes"], "no
 
 - Docs index for agents: https://supermemory.ai/docs/llms.txt. Every docs page also has a Markdown copy at `<url>.md`.
 - Docs search over MCP: `https://supermemory.ai/docs/mcp`.
-- This SDK is for the v5 API (`/ns/{namespace}/…`). `containerTag`, `/v3` and `/v4` belong to older versions that shut down on December 31, 2026; see [MIGRATION.md](MIGRATION.md).
+- This SDK is for the v5 API (`/ns/{namespace}/…`). `containerTag`, `/v3` and `/v4` belong to older API versions that are no longer supported; see [MIGRATION.md](MIGRATION.md).
 
 ## Errors
 
