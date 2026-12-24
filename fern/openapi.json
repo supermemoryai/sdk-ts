@@ -10764,14 +10764,14 @@
                   },
                   "title": {
                     "type": "string",
-                    "minLength": 1,
+                    "minLength": 8,
                     "maxLength": 120,
                     "description": "One-line summary",
                     "example": "Search returns no results for documents still in indexing"
                   },
                   "description": {
                     "type": "string",
-                    "minLength": 1,
+                    "minLength": 20,
                     "maxLength": 5000,
                     "description": "What happened, with enough detail for an engineer to act on it",
                     "example": "Documents added less than a minute ago are missing from /v4/search results even though GET /v3/documents/{id} reports status done."
