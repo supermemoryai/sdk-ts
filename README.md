@@ -14,6 +14,14 @@ npm i supermemory   # or: bun add / pnpm add / yarn add supermemory
 
 The package also ships the `supermemory` CLI (`npx supermemory`, `bunx supermemory`).
 
+To install the [Supermemory plugin for IBM Bob](https://github.com/supermemoryai/bob-supermemory), use Bob Shell 2.1 or later and Node.js 24 or later.
+
+```sh
+npx supermemory@latest plugin --only bob
+```
+
+Restart `bob chat` in a trusted project and run `$supermemory:status` to check the connection.
+
 ## Quickstart
 
 ```ts
