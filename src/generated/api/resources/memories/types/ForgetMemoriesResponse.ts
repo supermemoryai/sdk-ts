@@ -9,4 +9,6 @@ export interface ForgetMemoriesResponse {
     errors: Supermemory.ForgetMemoriesResponseErrorsItem[];
     /** Memories selected by the operation, whether previewed or forgotten */
     matches: Supermemory.ForgetMemoriesResponseMatchesItem[];
+    /** Memories left unchanged because a newer version replaced them; absent when there are none */
+    superseded?: Supermemory.ForgetMemoriesResponseSupersededItem[] | undefined;
 }
