@@ -1,7 +1,7 @@
 set -euo pipefail
 
 version=$(jq -er '.version' package.json)
-cli_tree=351f615f1ab6d4605889c08ccf51533526f54ffa
+cli_tree=b2e662259547f209203c878b162b9d3d01b4a652
 sdk_src=2f2153e3da57726e9a2a08435f0ef882e0af426d
 
 fail() {
