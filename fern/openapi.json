@@ -444,6 +444,16 @@
             },
             "description": "Namespace merge or filepath conflict"
           },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Metadata key limit reached. A namespace can hold 1,024 different metadata keys, and this request adds new ones. Reuse existing keys or use another namespace."
+          },
           "500": {
             "content": {
               "application/json": {
@@ -1159,6 +1169,10 @@
                           ],
                           "description": "Memory generation state, separate from status. dreaming while memories for the latest content are queued, being generated, or waiting for a retry after a failure; done once they are generated or when none are needed. Under dynamic dreaming, status can reach done minutes before dreamingStatus does."
                         },
+                        "error": {
+                          "description": "Why processing failed, such as a file over a size limit. Present only when status is failed and the reason is known",
+                          "type": "string"
+                        },
                         "createdAt": {
                           "type": "string",
                           "format": "date-time",
@@ -1567,6 +1581,16 @@
             },
             "description": "Namespace merge or filepath conflict"
           },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Metadata key limit reached. A namespace can hold 1,024 different metadata keys, and this request adds new ones. Reuse existing keys or use another namespace."
+          },
           "500": {
             "content": {
               "application/json": {
@@ -1825,6 +1849,16 @@
             },
             "description": "Filepath conflict or namespace merge prevents the update"
           },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Metadata key limit reached. A namespace can hold 1,024 different metadata keys, and this request adds new ones. Reuse existing keys or use another namespace."
+          },
           "500": {
             "content": {
               "application/json": {
@@ -2052,6 +2086,16 @@
               }
             },
             "description": "Filepath conflict or namespace merge prevents the update"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Metadata key limit reached. A namespace can hold 1,024 different metadata keys, and this request adds new ones. Reuse existing keys or use another namespace."
           },
           "500": {
             "content": {
@@ -2290,6 +2334,16 @@
               }
             },
             "description": "Filepath conflict or namespace merge prevents the update"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Metadata key limit reached. A namespace can hold 1,024 different metadata keys, and this request adds new ones. Reuse existing keys or use another namespace."
           },
           "500": {
             "content": {
@@ -4293,6 +4347,10 @@
                                 ],
                                 "description": "Memory generation state, separate from status. dreaming while memories for the latest content are queued, being generated, or waiting for a retry after a failure; done once they are generated or when none are needed. Under dynamic dreaming, status can reach done minutes before dreamingStatus does."
                               },
+                              "error": {
+                                "description": "Why processing failed, such as a file over a size limit. Present only when status is failed and the reason is known",
+                                "type": "string"
+                              },
                               "memoryCount": {
                                 "description": "Number of live memories linked to this document in the requested namespace",
                                 "type": "integer",
@@ -4569,6 +4627,16 @@
               }
             },
             "description": "Namespace access denied"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The document metadata filter has to check too many documents to run. Retrying the same request fails again; narrow the filter."
           },
           "500": {
             "content": {
