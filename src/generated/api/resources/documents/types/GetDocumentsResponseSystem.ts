@@ -12,6 +12,8 @@ export interface GetDocumentsResponseSystem {
     status: Supermemory.GetDocumentsResponseSystemStatus;
     /** Memory generation state, separate from status. dreaming while memories for the latest content are queued, being generated, or waiting for a retry after a failure; done once they are generated or when none are needed. Under dynamic dreaming, status can reach done minutes before dreamingStatus does. */
     dreamingStatus: Supermemory.GetDocumentsResponseSystemDreamingStatus;
+    /** Why processing failed, such as a file over a size limit. Present only when status is failed and the reason is known */
+    error?: string | undefined;
     /** ISO 8601 timestamp when the document was created */
     createdAt: string;
     /** ISO 8601 timestamp of the latest document update */

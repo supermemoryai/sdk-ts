@@ -83,6 +83,7 @@ export class SupermemoryClient {
      * @throws {@link Supermemory.PaymentRequiredError}
      * @throws {@link Supermemory.ForbiddenError}
      * @throws {@link Supermemory.ConflictError}
+     * @throws {@link Supermemory.UnprocessableEntityError}
      * @throws {@link Supermemory.InternalServerError}
      * @throws {@link errors.SupermemoryError}
      * @throws {@link errors.SupermemoryTimeoutError}
@@ -152,6 +153,11 @@ export class SupermemoryClient {
                     throw new Supermemory.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
                 case 409:
                     throw new Supermemory.ConflictError(
+                        _response.error.body as Supermemory.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 422:
+                    throw new Supermemory.UnprocessableEntityError(
                         _response.error.body as Supermemory.ErrorResponse,
                         _response.rawResponse,
                     );
@@ -362,6 +368,7 @@ export class SupermemoryClient {
      * @throws {@link Supermemory.BadRequestError}
      * @throws {@link Supermemory.UnauthorizedError}
      * @throws {@link Supermemory.ForbiddenError}
+     * @throws {@link Supermemory.UnprocessableEntityError}
      * @throws {@link Supermemory.InternalServerError}
      * @throws {@link errors.SupermemoryError}
      * @throws {@link errors.SupermemoryTimeoutError}
@@ -439,6 +446,11 @@ export class SupermemoryClient {
                     throw new Supermemory.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
                 case 403:
                     throw new Supermemory.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 422:
+                    throw new Supermemory.UnprocessableEntityError(
+                        _response.error.body as Supermemory.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 500:
                     throw new Supermemory.InternalServerError(_response.error.body as unknown, _response.rawResponse);
                 default:
