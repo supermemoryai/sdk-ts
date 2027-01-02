@@ -7,6 +7,10 @@ permissions:
     branches: [main]
   workflow_dispatch:
     inputs:
+      local_cli:
+        description: Release only the approved Local CLI in supermemory 5.1.9
+        type: boolean
+        default: false
       dist_tag:
         description: Override the npm dist-tag (default = auto; prerelease versions publish to `rc`, stable versions to `latest`)
         type: string
@@ -17,6 +21,9 @@ defaults:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    concurrency:
+      group: publish-npm
+      queue: max
     steps:
       # The SDK and the monorepo are checked out as SIBLING directories.
       # The mono clone must never live inside the package root: the generated
@@ -25,19 +32,31 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: sdk
+          persist-credentials: false
 
       # Skip when this version is already on npm, so merges that don't bump
       # the version (docs, workflow tweaks) are no-ops instead of failures.
       - name: Determine version and dist-tag
         id: meta
+        env:
+          TAG: ${{ inputs.dist_tag }}
+          LOCAL_CLI: ${{ inputs.local_cli }}
+          GH_TOKEN: ${{ secrets.MONO_READ_TOKEN }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
+          if [ "$LOCAL_CLI" = true ] && [ "$VERSION" != 5.1.9 ]; then
+            echo "::error::Local setup requires the reserved 5.1.9 release."
+            exit 1
+          fi
+          if [ "$VERSION" = "5.1.9" ]; then
+            bash .github/local-release.sh check
+            exit
+          fi
           if npm view "supermemory@$VERSION" version >/dev/null 2>&1; then
             echo "Version $VERSION already published — skipping."
             echo "publish=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          TAG="${{ github.event.inputs.dist_tag }}"
           if [ -z "$TAG" ]; then
             case "$VERSION" in
               *-*) TAG=rc ;;      # 5.0.0-rc.1 etc. never become `latest`
@@ -55,6 +74,12 @@ jobs:
           repository: supermemoryai/mono
           token: ${{ secrets.MONO_READ_TOKEN }}
           path: mono
+          ref: ${{ steps.meta.outputs.mono_sha }}
+          persist-credentials: false
+
+      - name: Verify the merged Local CLI
+        if: steps.meta.outputs.mono_sha != ''
+        run: bash .github/local-release.sh verify
 
       - uses: actions/setup-node@v4
         if: steps.meta.outputs.publish == 'true'
@@ -76,7 +101,11 @@ jobs:
       - name: Bundle CLI from monorepo
         if: steps.meta.outputs.publish == 'true'
         run: |
-          (cd ../mono && bun install --ignore-scripts)
+          if [ -n "$MONO_SHA" ]; then
+            (cd ../mono && bun install --ignore-scripts --frozen-lockfile)
+          else
+            (cd ../mono && bun install --ignore-scripts)
+          fi
           bun build ../mono/apps/cli/src/index.ts --outfile bin/cli.mjs --target node --format esm \
             --define "process.env.SUPERMEMORY_CLI_VERSION=\"$VERSION\""
           grep -q '^#!' bin/cli.mjs || sed -i '1i #!/usr/bin/env node' bin/cli.mjs
@@ -84,8 +113,12 @@ jobs:
           # The CLI must report the package version, not its 0.0.0-dev fallback
           GOT=$(node bin/cli.mjs --version)
           [ "$GOT" = "$VERSION" ] || { echo "::error::CLI reports $GOT, expected $VERSION"; exit 1; }
+          if [ -n "$MONO_SHA" ]; then
+            node bin/cli.mjs setup --local --help --json | jq -e '.options["--local"].type == "boolean"'
+          fi
         env:
           VERSION: ${{ steps.meta.outputs.version }}
+          MONO_SHA: ${{ steps.meta.outputs.mono_sha }}
 
       - name: Verify tarball contents
         if: steps.meta.outputs.publish == 'true'
@@ -99,4 +132,12 @@ jobs:
         if: steps.meta.outputs.publish == 'true'
         # Auth via npm Trusted Publisher (OIDC): the publisher config on npm
         # pins this repo + this workflow filename (publish-npm.yml). No token.
-        run: npm publish --tag "${{ steps.meta.outputs.tag }}"
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          MONO_SHA: ${{ steps.meta.outputs.mono_sha }}
+        run: |
+          if [ -n "$MONO_SHA" ]; then
+            bash .github/local-release.sh publish
+          else
+            npm publish --tag "$TAG"
+          fi
