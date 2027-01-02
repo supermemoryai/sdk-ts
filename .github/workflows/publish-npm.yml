@@ -5,11 +5,12 @@ permissions:
 "on":
   push:
     branches: [main]
-  schedule:
-    - cron: '4,14,24,34,44,54 * 31 12 *'
-    - cron: '4,14,24,34,44,54 * 1-7 1 *'
   workflow_dispatch:
     inputs:
+      local_cli:
+        description: Release only the approved Local CLI in supermemory 5.1.9
+        type: boolean
+        default: false
       dist_tag:
         description: Override the npm dist-tag (default = auto; prerelease versions publish to `rc`, stable versions to `latest`)
         type: string
@@ -39,14 +40,18 @@ jobs:
         id: meta
         env:
           TAG: ${{ inputs.dist_tag }}
+          LOCAL_CLI: ${{ inputs.local_cli }}
           GH_TOKEN: ${{ secrets.MONO_READ_TOKEN }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
+          if [ "$LOCAL_CLI" = true ] && [ "$VERSION" != 5.1.9 ]; then
+            echo "::error::Local setup requires the reserved 5.1.9 release."
+            exit 1
+          fi
           if [ "$VERSION" = "5.1.9" ]; then
             bash .github/local-release.sh check
             exit
           fi
-          if [ "$GITHUB_EVENT_NAME" = schedule ]; then exit 0; fi
           if npm view "supermemory@$VERSION" version >/dev/null 2>&1; then
             echo "Version $VERSION already published — skipping."
             echo "publish=false" >> "$GITHUB_OUTPUT"

@@ -26,13 +26,13 @@ check_registry() {
 
 case "$1" in
   check)
-    if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%Y%m%d)" -gt 20270107 ]; then exit 0; fi
     [ "$GITHUB_REF" = refs/heads/main ] || fail "Run the Local release from main."
     [ "${TAG:-latest}" = latest ] || fail "Local is a stable release."
     check_registry
     [ "$(git rev-parse HEAD:src)" = "$sdk_src" ] || fail "SDK source differs from 5.1.8."
     sha=$(gh api 'repos/supermemoryai/mono/commits?sha=main&path=apps/cli/release.json&per_page=1' --jq '.[0].sha // empty')
     if [ -z "$sha" ]; then
+      [ "$GITHUB_EVENT_NAME" = push ] || fail "Local release manifest is missing from mono main."
       echo "Waiting for the CLI release manifest on mono main."
       exit 0
     fi
